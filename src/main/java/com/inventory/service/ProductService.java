@@ -107,6 +107,7 @@ public class ProductService {
         if (req.getCategory() != null) product.setCategory(req.getCategory());
         if (req.getPrice() != null) product.setPrice(req.getPrice());
         if (req.getCostPrice() != null) product.setCostPrice(req.getCostPrice());
+        if (req.getQuantity() != null) product.setQuantity(req.getQuantity());
         if (req.getReorderLevel() != null) product.setReorderLevel(req.getReorderLevel());
         if (req.getReorderQuantity() != null) product.setReorderQuantity(req.getReorderQuantity());
         if (req.getSupplierName() != null) product.setSupplierName(req.getSupplierName());
@@ -116,6 +117,7 @@ public class ProductService {
         if (req.getWeightKg() != null) product.setWeightKg(req.getWeightKg());
         if (req.getLocation() != null) product.setLocation(req.getLocation());
         if (req.getStatus() != null) product.setStatus(req.getStatus());
+        normalizeStockStatus(product);
 
         return productRepository.save(product);
     }
@@ -160,15 +162,21 @@ public class ProductService {
 
         // Update status based on new stock level
         product = getProduct(id);
-        if (product.getQuantity() == 0) {
-            product.setStatus(Product.ProductStatus.OUT_OF_STOCK);
-            productRepository.save(product);
-        } else if (product.getStatus() == Product.ProductStatus.OUT_OF_STOCK) {
-            product.setStatus(Product.ProductStatus.ACTIVE);
-            productRepository.save(product);
-        }
+        normalizeStockStatus(product);
+        productRepository.save(product);
 
         return getProduct(id);
+    }
+
+    private void normalizeStockStatus(Product product) {
+        if (product.getQuantity() == null || product.getStatus() == Product.ProductStatus.DISCONTINUED) {
+            return;
+        }
+        if (product.getQuantity() == 0) {
+            product.setStatus(Product.ProductStatus.OUT_OF_STOCK);
+        } else if (product.getStatus() == Product.ProductStatus.OUT_OF_STOCK) {
+            product.setStatus(Product.ProductStatus.ACTIVE);
+        }
     }
 
     // ─── Analytics Helpers ────────────────────────────────────────────────────

@@ -134,8 +134,23 @@ class InventoryApiIntegrationTest {
 
     @Test @Order(8)
     void updateProduct_shouldReturnUpdatedProduct() throws Exception {
+        ProductUpdateRequest outOfStockReq = ProductUpdateRequest.builder()
+            .quantity(0)
+            .status(com.inventory.model.Product.ProductStatus.ACTIVE)
+            .build();
+
+        mvc.perform(put("/api/v1/products/" + createdProductId)
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(outOfStockReq)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.quantity").value(0))
+            .andExpect(jsonPath("$.data.status").value("OUT_OF_STOCK"));
+
         ProductUpdateRequest req = ProductUpdateRequest.builder()
             .price(new BigDecimal("349.99"))
+            .quantity(42)
+            .status(com.inventory.model.Product.ProductStatus.OUT_OF_STOCK)
             .build();
 
         mvc.perform(put("/api/v1/products/" + createdProductId)
@@ -143,7 +158,9 @@ class InventoryApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(req)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.price").value(349.99));
+            .andExpect(jsonPath("$.data.price").value(349.99))
+            .andExpect(jsonPath("$.data.quantity").value(42))
+            .andExpect(jsonPath("$.data.status").value("ACTIVE"));
     }
 
     @Test @Order(9)
@@ -156,7 +173,7 @@ class InventoryApiIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(req)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.quantity").value(75));
+            .andExpect(jsonPath("$.data.quantity").value(67));
     }
 
     @Test @Order(10)

@@ -14,12 +14,14 @@ public class ProductUpdateRequest {
     private String category;
     @DecimalMin("0.01") private BigDecimal price;
     @DecimalMin("0.00") private BigDecimal costPrice;
-    private Integer reorderLevel;
-    private Integer reorderQuantity;
+    @Min(0) private Integer quantity;
+    @Min(0) private Integer reorderLevel;
+    @Min(0) private Integer reorderQuantity;
     private String supplierName;
-    private String supplierEmail;
+    @Email private String supplierEmail;
     private String imageUrl;
     private String barcode;
+    @PositiveOrZero
     private Double weightKg;
     private String location;
     private Product.ProductStatus status;

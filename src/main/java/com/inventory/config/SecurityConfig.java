@@ -3,6 +3,7 @@ package com.inventory.config;
 import com.inventory.repository.UserRepository;
 import com.inventory.security.JwtAuthFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import java.util.Arrays;
 import java.util.stream.Collectors;
 
 @Configuration
@@ -37,6 +39,9 @@ public class SecurityConfig {
 
     private final UserRepository userRepository;
     private final JwtAuthFilter  jwtAuthFilter;
+
+    @Value("${app.cors.allowed-origins}")
+    private String allowedOrigins;
 
     @Bean
     public UserDetailsService userDetailsService() {
@@ -77,12 +82,10 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
 
         // Origins allowed to call the API
-        config.setAllowedOrigins(List.of(
-            "http://localhost:3000",   // React dev server (Vite)
-            "http://localhost:5173",   // Vite default fallback port
-            "http://127.0.0.1:3000",
-            "http://127.0.0.1:5173"
-        ));
+        config.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+            .map(String::trim)
+            .filter(origin -> !origin.isEmpty())
+            .toList());
 
         // HTTP methods the browser may send
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
